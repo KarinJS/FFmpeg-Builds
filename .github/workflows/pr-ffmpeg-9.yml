@@ -1,21 +1,19 @@
 name: FFmpeg 9 PR builds
 
 on:
-  pull_request:
-    branches: [master]
-    types: [opened, synchronize, reopened]
+  push:
+    branches: [feat/ffmpeg-9]
 
 permissions:
   contents: read
   packages: read
 
 concurrency:
-  group: ffmpeg-9-pr-${{ github.event.pull_request.number }}
+  group: ffmpeg-9-pr-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    if: github.head_ref == 'feat/ffmpeg-9' && github.event.pull_request.head.repo.full_name == github.repository
     strategy:
       fail-fast: false
       matrix:
@@ -23,3 +21,4 @@ jobs:
     uses: ./.github/workflows/build.yaml
     with:
       version: ${{ matrix.version }}
+      upload_artifacts: false
