@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="FFmpeg Builds Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A0F1A"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#0B1324"/>
+    </linearGradient>
+    <radialGradient id="emeraldGlow" cx="84%" cy="22%" r="46%">
+      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#10B981" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyanGlow" cx="16%" cy="85%" r="42%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ADE80"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="cardStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#1E293B" stop-opacity="0.4"/>
+    </linearGradient>
+    <pattern id="gridDots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#334155" opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <!-- Base container -->
+  <rect x="1" y="1" width="1198" height="298" rx="18" fill="url(#bgGrad)" stroke="#1E293B" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="296" rx="17" fill="url(#gridDots)" opacity="0.5"/>
+  <rect x="2" y="2" width="1196" height="296" rx="17" fill="url(#emeraldGlow)"/>
+  <rect x="2" y="2" width="1196" height="296" rx="17" fill="url(#cyanGlow)"/>
+
+  <!-- Top left status pill -->
+  <rect x="64" y="46" width="242" height="28" rx="14" fill="#22C55E" fill-opacity="0.12" stroke="#22C55E" stroke-opacity="0.35"/>
+  <circle cx="82" cy="60" r="4" fill="#4ADE80"/>
+  <text x="95" y="64" fill="#86EFAC" font-family="ui-monospace, SFMono-Regular, 'Cascadia Code', Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.8">KARINJS · OFFICIAL BUILDS</text>
+
+  <!-- Main title & subtitle -->
+  <text x="64" y="128" fill="#F8FAFC" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="50" font-weight="800" letter-spacing="-1">FFmpeg Builds</text>
+  <text x="64" y="168" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="400">FFmpeg 官方正式版静态编译构建 · GitHub Releases 与 npmmirror 双端同步</text>
+
+  <!-- Bottom feature tags -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#CBD5E1">
+    <rect x="64" y="208" width="144" height="34" rx="8" fill="#131C2E" stroke="#26334D"/>
+    <text x="136" y="230" text-anchor="middle">FFmpeg 6.1 – 9.1</text>
+
+    <rect x="220" y="208" width="140" height="34" rx="8" fill="#131C2E" stroke="#26334D"/>
+    <text x="290" y="230" text-anchor="middle">Windows / Linux</text>
+
+    <rect x="372" y="208" width="116" height="34" rx="8" fill="#131C2E" stroke="#26334D"/>
+    <text x="430" y="230" text-anchor="middle">x64 / ARM64</text>
+
+    <rect x="500" y="208" width="140" height="34" rx="8" fill="#131C2E" stroke="#26334D"/>
+    <text x="570" y="230" text-anchor="middle">npmmirror 加速</text>
+  </g>
+
+  <!-- Right side matrix visual card -->
+  <g>
+    <rect x="748" y="42" width="388" height="216" rx="14" fill="#0B111E" fill-opacity="0.92" stroke="url(#cardStroke)" stroke-width="1.5"/>
+
+    <!-- Window chrome -->
+    <circle cx="772" cy="64" r="5" fill="#EF4444" opacity="0.85"/>
+    <circle cx="790" cy="64" r="5" fill="#F59E0B" opacity="0.85"/>
+    <circle cx="808" cy="64" r="5" fill="#22C55E" opacity="0.85"/>
+    <text x="828" y="68" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5">release-matrix · 4×4 builds</text>
+    <line x1="749" y1="84" x2="1135" y2="84" stroke="#1E293B" stroke-width="1"/>
+
+    <!-- FFmpeg-inspired geometric tile -->
+    <rect x="772" y="102" width="72" height="72" rx="14" fill="#111C2D" stroke="#1E3A2F"/>
+    <path d="M788 120 L806 120 L788 138 L814 120 L828 120 L792 156 L828 132 L828 144 L806 156 L828 156"
+          fill="none" stroke="url(#accentGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 2x2 target architecture chips -->
+    <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#E2E8F0">
+      <rect x="860" y="102" width="122" height="32" rx="7" fill="#131D2F" stroke="#233148"/>
+      <circle cx="876" cy="118" r="3.5" fill="#4ADE80"/>
+      <text x="888" y="122">win32-x64</text>
+
+      <rect x="992" y="102" width="122" height="32" rx="7" fill="#131D2F" stroke="#233148"/>
+      <circle cx="1008" cy="118" r="3.5" fill="#4ADE80"/>
+      <text x="1020" y="122">win32-arm64</text>
+
+      <rect x="860" y="142" width="122" height="32" rx="7" fill="#131D2F" stroke="#233148"/>
+      <circle cx="876" cy="158" r="3.5" fill="#38BDF8"/>
+      <text x="888" y="162">linux-x64</text>
+
+      <rect x="992" y="142" width="122" height="32" rx="7" fill="#131D2F" stroke="#233148"/>
+      <circle cx="1008" cy="158" r="3.5" fill="#38BDF8"/>
+      <text x="1020" y="162">linux-arm64</text>
+    </g>
+
+    <!-- Footer output strip -->
+    <rect x="772" y="194" width="342" height="44" rx="8" fill="#0F1929" stroke="#1E3A2F"/>
+    <text x="788" y="220" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600">ffmpeg-9.1.0-*.tar.xz</text>
+    <rect x="1012" y="205" width="88" height="22" rx="5" fill="#22C55E" fill-opacity="0.16"/>
+    <text x="1056" y="220" text-anchor="middle" fill="#86EFAC" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700">SHA256 ✓</text>
+  </g>
+</svg>

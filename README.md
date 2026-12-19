@@ -1,140 +1,183 @@
-# FFmpeg 静态构建(国内下载加速)
+<div align="center">
 
-[![最新版本](https://img.shields.io/github/v/release/KarinJS/FFmpeg-Builds?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC)](https://github.com/KarinJS/FFmpeg-Builds/releases/latest)
-[![国内镜像](https://img.shields.io/badge/%E5%9B%BD%E5%86%85%E9%95%9C%E5%83%8F-npmmirror-blue)](https://registry.npmmirror.com/binary.html?path=ffmpeg-builds/)
+<img src=".github/assets/banner.svg" alt="FFmpeg Builds" width="100%" />
 
-开箱即用的 FFmpeg 静态编译版，专门服务国内用户：
+<br />
 
-- **版本号与 FFmpeg 官方一一对应**（如 `v8.1.2` 就是官方 `n8.1.2` 的源码），官方发新版后自动跟进发布
-- **国内 npmmirror（cnpm）镜像同步**，无需科学上网即可高速下载
-- 覆盖 **Windows / Linux** 双平台、**x64 / ARM64** 双架构，静态与动态库版本齐全
+[![Latest Release](https://img.shields.io/github/v/release/KarinJS/FFmpeg-Builds?style=flat-square&logo=github&label=Release&color=22c55e)](https://github.com/KarinJS/FFmpeg-Builds/releases/latest)
+[![FFmpeg Series](https://img.shields.io/badge/FFmpeg-6.1%20~%209.1-007808?style=flat-square&logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
+[![npmmirror](https://img.shields.io/badge/Mirror-npmmirror-1677ff?style=flat-square)](https://registry.npmmirror.com/binary.html?path=ffmpeg-builds/)
+[![License](https://img.shields.io/github/license/KarinJS/FFmpeg-Builds?style=flat-square&color=64748b)](LICENSE)
 
-源码来自 FFmpeg 官方仓库 [FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg)，构建体系基于 [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) 二次开发。
+<br />
 
-## 下载
+[下载渠道](#下载渠道) · [选型指南](#选型指南) · [构建流水线](#构建流水线) · [本地构建](#本地构建) · [致谢与许可](#致谢与许可)
 
-| 渠道 | 地址 | 说明 |
-| --- | --- | --- |
-| 国内镜像（推荐） | <https://registry.npmmirror.com/binary.html?path=ffmpeg-builds/> | npmmirror 同步，国内直连高速 |
-| GitHub Releases | <https://github.com/KarinJS/FFmpeg-Builds/releases> | 第一手发布渠道 |
+</div>
 
-每个版本附带 `ffmpeg-<版本号>.sha256.txt` 校验文件，下载后可校验完整性。
+---
 
-### 怎么选文件?
+## 下载渠道
 
-不确定下哪个的话，按下表对号入座（`<v>` 为版本号，如 `8.1.2`）：
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>国内镜像（推荐）</strong><br /><br />
+      <a href="https://registry.npmmirror.com/binary.html?path=ffmpeg-builds/">
+        <img src="https://img.shields.io/badge/npmmirror-前往镜像下载-1677ff?style=for-the-badge" alt="npmmirror" />
+      </a>
+      <p>由 cnpm / npmmirror 镜像同步，国内网络可免代理直连下载。</p>
+    </td>
+    <td width="50%" valign="top">
+      <strong>GitHub Releases（源站）</strong><br /><br />
+      <a href="https://github.com/KarinJS/FFmpeg-Builds/releases">
+        <img src="https://img.shields.io/badge/GitHub-Releases-24292f?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Releases" />
+      </a>
+      <p>第一手构建发布源，每个版本均附带 <code>ffmpeg-&lt;版本&gt;.sha256.txt</code> 校验文件。</p>
+    </td>
+  </tr>
+</table>
 
-| 你的情况 | 下载这个 |
-| --- | --- |
-| Windows 普通用户 / 命令行使用 | `ffmpeg-<v>-win32-x64-gpl.tar.xz` |
-| Windows ARM 设备（如骁龙笔记本） | `ffmpeg-<v>-win32-arm64-gpl.tar.xz` |
-| Linux 服务器（x86_64） | `ffmpeg-<v>-linux-x64-gpl.tar.xz` |
-| Linux ARM 服务器 / 树莓派等 | `ffmpeg-<v>-linux-arm64-gpl.tar.xz` |
-| 需要 libav* 动态库做二次开发 | 对应平台的 `-shared` 版本 |
-| 商业闭源软件内嵌，担心 GPL 传染 | 对应平台的 `lgpl` 版本（不含 x264/x265 等 GPL 库） |
+> [!TIP]
+> - 产物统一采用 `.tar.xz` 压缩：Linux 下执行 `tar -xJf <文件名>` 解压；Windows 可使用系统自带 `tar` 命令或 [7-Zip](https://www.7-zip.org/)。
+> - 若在 Node.js / [Karin](https://github.com/KarinJS/Karin) 中使用，可直接安装 [@karinjs/plugin-ffmpeg](https://github.com/KarinJS/karin-plugin-ffmpeg)，运行时会自动从镜像源拉取对应平台的二进制包。
 
-压缩包为 `.tar.xz` 格式：Linux 直接 `tar -xJf` 解压；Windows 可用 [7-Zip](https://www.7-zip.org/) 或系统自带 `tar` 命令解压。
+---
 
-## 支持平台
+## 选型指南
 
-| 平台 | 架构 | 最低系统要求 |
-| --- | --- | --- |
-| Windows | x64 / arm64 | Windows 10 22H2 及以上 |
-| Linux | x64 / arm64 | glibc ≥ 2.28、内核 ≥ 4.18（RHEL/CentOS 8 同代及以上） |
+所有发布包均遵循统一命名规范：`ffmpeg-<版本>-<平台>-<架构>-<变体>.tar.xz`。
 
-## 版本说明
+```mermaid
+flowchart LR
+    Start(["开始选型"]) --> OS{"目标系统"}
+    OS -->|"Windows 10 22H2+"| WinArch{"CPU 架构"}
+    OS -->|"Linux (glibc >= 2.28)"| LinArch{"CPU 架构"}
 
-本项目只构建 FFmpeg **官方正式版**，不提供每日构建（nightly）。当前跟踪的系列：
+    WinArch -->|"x64"| W64["win32-x64"]
+    WinArch -->|"ARM64"| WArm["win32-arm64"]
+    LinArch -->|"x64"| L64["linux-x64"]
+    LinArch -->|"ARM64"| LArm["linux-arm64"]
 
-- FFmpeg 9.1（最新稳定系列）
-- FFmpeg 9.0
-- FFmpeg 8.1
-- FFmpeg 8.0
-- FFmpeg 7.1
-- FFmpeg 6.1
+    W64 --> Need{"使用场景"}
+    WArm --> Need
+    L64 --> Need
+    LArm --> Need
 
-版本对应规则：
+    Need -->|"命令行直接用 (全功能)"| GPL["-gpl.tar.xz"]
+    Need -->|"闭源商业集成 (无 GPL)"| LGPL["-lgpl.tar.xz"]
+    Need -->|"二次开发 (含 libav* 动态库)"| Shared["-gpl-shared / -lgpl-shared"]
+```
 
-- `vX.Y.Z` ↔ 官方 tag `nX.Y.Z`（如 `v8.1.2` ↔ `n8.1.2`）
-- `vX.Y.0` ↔ 官方系列首个正式版 tag `nX.Y`（如 `v8.1.0` ↔ `n8.1`）
+### 支持平台
 
-> 早期的两段式 Release（`v6.1` / `v7.1` / `v8.0` / `v8.1`）是当时 release 分支的快照构建，因镜像已同步而保留，**不再更新**，请改用三段式版本。
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="https://img.shields.io/badge/Windows-10%2022H2%2B-0078D4?style=flat-square" alt="Windows" /><br /><br />
+      <ul>
+        <li><strong>x64</strong>：<code>win32-x64</code>（主流桌面 / 服务器）</li>
+        <li><strong>ARM64</strong>：<code>win32-arm64</code>（骁龙等 ARM 设备）</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <img src="https://img.shields.io/badge/Linux-glibc%20%E2%89%A5%202.28%20%C2%B7%20Kernel%20%E2%89%A5%204.18-FCC624?style=flat-square&logo=linux&logoColor=black" alt="Linux" /><br /><br />
+      <ul>
+        <li><strong>x86_64</strong>：<code>linux-x64</code>（RHEL / CentOS 8 及同代以上）</li>
+        <li><strong>ARM64</strong>：<code>linux-arm64</code>（ARM 服务器 / 树莓派等）</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
-### 自动跟版
+### 变体对比
 
-每天 UTC 03:00 检查白名单内缺失的正式版。已有发布标签或最近 200 条记录中已有同版本 `Release X.Y.Z` 时跳过。失败后请重跑失败任务。增加新系列时请同步检查分支映射、镜像、依赖与补丁。
+| 变体 | 可执行文件 (`bin/`) | 动态库与头文件 (`lib/` `include/`) | GPL 独占组件 (`x264` / `x265` 等) | 产物协议 |
+| --- | :---: | :---: | :---: | :---: |
+| `gpl` | ✅ | ❌ | ✅ | GPLv3 |
+| `lgpl` | ✅ | ❌ | ❌ | LGPLv3 |
+| `gpl-shared` | ✅ | ✅ | ✅ | GPLv3 |
+| `lgpl-shared` | ✅ | ✅ | ❌ | LGPLv3 |
 
-### 构建和发布
+<details>
+<summary>内置依赖清单与 ARM64 平台差异</summary>
+
+- **全量依赖**：`gpl` 默认包含 `x264`、`x265`、`SVT-AV1`、`dav1d`、`VP8/VP9`、`opus`、`mp3lame` 等常用编解码器与滤镜库，完整脚本见 [`scripts.d/`](scripts.d/)。
+- **LGPL 排除项**：`lgpl` / `lgpl-shared` 不包含 `x264`、`x265`、`xvid`、`davs2`、`xavs2`、`avisynth`、`frei0r`、`rubberband`、`vidstab`。
+- **ARM64 平台差异**：受上游架构或交叉编译支持限制，`arm64` 会跳过部分依赖（两平台均跳过 `davs2`、`xavs2`、`libvpl`；`linux-arm64` 另不含 `libva`；`win32-arm64` 另不含 `libaom`、`libvpx`、`ffnvcodec` 等）。
+
+</details>
+
+---
+
+## 构建流水线
+
+本仓库仅构建 FFmpeg **官方正式版**（不提供 nightly 构建），每日 UTC 03:00 自动检查上游 tag 并按摘要锁定源码与依赖镜像，复用已有产物并仅补编缺失组合：
+
+```mermaid
+flowchart LR
+    U["FFmpeg 上游 Tag"] -->|"UTC 03:00"| C["check-upstream"]
+    C -->|"6.1 ~ 9.1"| M["build.yaml (复用 / 补编)"]
+    M -->|"16 份产物"| R["release.yml"]
+    R --> GH["GitHub Releases"]
+    R --> SHA["sha256.txt"]
+    GH -->|"同步"| NM["npmmirror 国内源"]
+```
+
+> [!NOTE]
+> - **当前维护系列**：`9.1`（最新）、`9.0`、`8.1`、`8.0`、`7.1`、`6.1`
+> - **版本映射规则**：三段式 `vX.Y.Z` 对应上游 tag `nX.Y.Z`（如 `v8.1.2` ↔ `n8.1.2`）；系列首个正式版 `vX.Y.0` 对应上游 `nX.Y`（如 `v9.1.0` ↔ `n9.1`）。
+
+<details>
+<summary>工作流入口与产物复用规则</summary>
 
 | 入口 | 默认行为 |
-|---|---|
-| Pull request | 只做离线检查，不编译、不发布 |
-| Actions → Build ffmpeg | 选 `master` 和三段式版本，复用已有产物，只编译缺项，不发布 |
-| Actions → Release | 仅限 `master`。默认要求 16 份产物齐全，缺项时停止。勾选 `build_missing` 才允许补编 |
-| Check upstream | 自动跟版会打开 `build_missing`，校验全部产物后发布 |
+| --- | --- |
+| Pull request | 仅执行 [checks.yml](.github/workflows/checks.yml) 离线检查，不编译、不发布 |
+| Actions → Build ffmpeg | 选 `master` 与三段式版本，按源码提交与镜像摘要复用已有产物，仅补编缺项，不发布 |
+| Actions → Release | 仅限 `master`，默认要求 16 份产物齐全；勾选 `build_missing` 才允许补编并发布 |
+| Check upstream | 每日检测白名单内缺失正式版，自动开启 `build_missing` 校验后发布（跳过已有 tag 或近 200 次同版本记录） |
 
-新产物保存 7 天。运行摘要列出复用的 Artifact ID 和缺项，已复用的文件保留在原运行中。源码提交、镜像摘要、构建脚本或本版本补丁变动后，旧产物不再匹配。参见[构建实测和复用规则](docs/build-performance.md)。
+临时产物保存 7 天；源码提交、镜像摘要、构建脚本或当前版本补丁变动后旧产物不再匹配，详见 [构建实测与复用规则](docs/build-performance.md)。
 
-### 老版本兼容性说明
+</details>
 
-较早的 patch 版本（tag 发布时间较久远）使用当前工具链重新构建时，会自动应用 `patches/ffmpeg/<版本>/` 下回移的官方修复补丁（均为 FFmpeg 官方 commit 原样回移，不改动功能逻辑）。
+<details>
+<summary>历史快照版本与老版本回移补丁说明</summary>
 
-特例：`6.1.0` 与 `6.1.1` 因官方当时使用的 Vulkan 临时 API 已被现代驱动头文件移除，构建时禁用了 av1/h264/hevc 三项 Vulkan 解码硬件加速；如需该功能请使用 `6.1.2` 及以上版本。
+- **早期两段式 Release**：`v6.1`、`v7.1`、`v8.0`、`v8.1` 为早期基于 release 分支构建的快照，因镜像已同步而保留，后续不再更新，请使用三段式版本。
+- **老版本兼容补丁**：构建早期 patch 版本时，会自动应用 [`patches/ffmpeg/`](patches/ffmpeg/) 中来自 FFmpeg 官方提交的回移修复补丁，不修改功能逻辑。
+- **6.1.0 / 6.1.1 特例**：因现代驱动头文件已移除当时使用的 Vulkan 临时接口，这两个版本构建时禁用了 `av1_vulkan`、`h264_vulkan`、`hevc_vulkan` 硬件解码；如需该特性请使用 `6.1.2` 及以上版本。
 
-## 产物命名规范
+</details>
 
-```
-ffmpeg-<版本号>-<平台>-<架构>-<许可证>[-shared].tar.xz
-```
+---
 
-| 字段 | 取值 | 说明 |
-| --- | --- | --- |
-| 版本号 | `8.1.2` 等 | 三段式，与官方一一对应 |
-| 平台 | `win32` / `linux` | Windows 统一用 `win32`（含 64 位） |
-| 架构 | `x64` / `arm64` | — |
-| 许可证 | `gpl` / `lgpl` | `gpl` 含 x264、x265 等全部依赖；`lgpl` 不含 GPL 独占库 |
-| `-shared` | 可选后缀 | 带 libav* 动态库；纯静态版无此后缀 |
+## 本地构建
 
-示例：
-
-- `ffmpeg-8.1.2-win32-x64-gpl.tar.xz` —— Windows x64、GPL、静态
-- `ffmpeg-8.1.2-linux-x64-lgpl.tar.xz` —— Linux x64、LGPL、静态
-- `ffmpeg-8.1.2-win32-arm64-gpl-shared.tar.xz` —— Windows ARM64、GPL、含动态库
-
-## 内置依赖
-
-GPL 版本内置 x264、x265、SVT-AV1、dav1d、VP8/VP9、opus、mp3lame 等主流编解码器与滤镜依赖，完整列表见 [`scripts.d/`](scripts.d/) 目录（每个脚本对应一个依赖包）。
-
-注：ARM64 Linux 因上游依赖限制缺少少量组件（如 Intel QSV 相关的 libmfx/libva、davs2/xavs2）。
-
-## 自行构建
-
-需要 Bash 和 Docker。9.0、9.1 优先使用 `makeimage.sh` 生成的对应本地镜像，未找到时复用上游 9.1 镜像。CI 始终使用计划阶段固定摘要的上游镜像。
+需提前准备 `bash` 与 `docker` 环境。`9.0`、`9.1` 会优先使用 `makeimage.sh` 生成的本地镜像，未找到时自动复用上游 `9.1` 镜像；CI 始终使用计划阶段固定摘要的上游镜像。
 
 ```bash
-# 构建镜像
-./makeimage.sh <目标平台> <变体> [附加项...]
+# 方式一：直接复用预构建基础镜像编译（产物输出至 artifacts/）
+./build.sh win64 gpl 9.1.0
 
-# 构建 FFmpeg(产物输出到 artifacts/ 目录)
-./build.sh <目标平台> <变体> [附加项...]
-
-# 示例:构建 Windows x64 GPL 版的 FFmpeg 8.1.2
-./build.sh win64 gpl 8.1.2
+# 方式二：从零构建本地 Docker 镜像后再编译
+./makeimage.sh win64 gpl 9.1.0
+./build.sh win64 gpl 9.1.0
 ```
 
-- 目标平台：`win64` / `winarm64` / `linux64` / `linuxarm64`
-- 变体：`gpl` / `lgpl` / `gpl-shared` / `lgpl-shared`
-- 附加项：
-  - 三段式版本号（如 `8.1.2`）—— 精确构建官方对应 tag，自动复用所属系列的镜像与依赖
-  - 两段式系列号（如 `8.1`）—— 构建对应 release 分支最新代码
-  - `debug` —— 保留调试符号（体积增大约 250MB）
+| 参数 | 可选值 |
+| --- | --- |
+| `目标平台` | `win64`、`winarm64`、`linux64`、`linuxarm64`（仓库内另保留 `win32`、`linux32`） |
+| `变体` | `gpl`、`lgpl`、`gpl-shared`、`lgpl-shared`（另有 `nonfree`、`nonfree-shared`） |
+| `附加项` | 三段式版本号（如 `9.1.0`）、系列分支（如 `9.1`）、`debug`（保留调试符号，体积增加约 250 MB）、`lto`（实验性） |
 
-## 致谢
+---
 
-- [FFmpeg](https://ffmpeg.org/) —— 一切的源头
-- [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) —— 本项目基于其构建体系，需要每日构建版的用户请移步
-- [cnpm / npmmirror](https://github.com/cnpm) 团队 —— 提供国内镜像同步支持 🎉
+## 致谢与许可
 
-## 许可证
+- **上游源码**：[FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg)
+- **构建体系**：[BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds)
+- **国内镜像**：[cnpm / npmmirror](https://github.com/cnpm)
 
-构建脚本遵循本仓库 [LICENSE](LICENSE)；FFmpeg 产物的使用需遵循对应的 GPL / LGPL 许可证条款。
+构建脚本遵循本仓库 [LICENSE](LICENSE)（MIT 协议）；编译生成的 FFmpeg 产物遵循对应变体的 GPLv3 或 LGPLv3 协议。
