@@ -62,6 +62,14 @@ BASE_IMAGE="${REGISTRY}/${REPO}/base:latest"
 TARGET_IMAGE="${REGISTRY}/${REPO}/base-${TARGET}:latest"
 IMAGE="${REGISTRY}/${REPO}/${TARGET}-${VARIANT}${ADDINS_STR:+-}${ADDINS_STR}:latest"
 
+# CI 和本地找不到自建镜像时使用同一套上游映射。
+ffbuild_remote_image() {
+    case "$ADDINS_STR" in
+        9.0|9.1) echo "${REGISTRY}/ffmpeg-builds/ffmpeg-builds/${TARGET}-${VARIANT}-9.1:latest" ;;
+        *) echo "$IMAGE" ;;
+    esac
+}
+
 ffbuild_ffver() {
     case "$ADDINS_STR" in
     *4.4*)

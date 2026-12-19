@@ -30,12 +30,22 @@ trap "rm -f -- '$BUILD_SCRIPT'" EXIT
 
 RPATH_LDEXEFLAGS=''
 if [[ "$ADDINS_STR" == 9.0 || "$ADDINS_STR" == 9.1 ]]; then
-    # 上游仅为 9.1 提供完整的 16 种镜像。保留 9.0 的源码分支和版本判断。
-    IMAGE="${REGISTRY}/ffmpeg-builds/ffmpeg-builds/${TARGET}-${VARIANT}-9.1:latest"
-    # 新镜像将动态库搜索路径交给构建脚本设置。
-    if [[ $TARGET == linux* && $VARIANT == *shared* ]]; then
-        RPATH_LDEXEFLAGS=' -Wl,-rpath,\\\$\$ORIGIN/../lib'
+    # makeimage.sh --load 的本地镜像自带 RPATH。CI 使用计划阶段固定的上游镜像。
+    if [[ -n "$FFBUILD_REMOTE_IMAGE" ]] || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+        IMAGE="${FFBUILD_REMOTE_IMAGE:-$(ffbuild_remote_image)}"
+        # 新镜像将动态库搜索路径交给构建脚本设置。
+        if [[ $TARGET == linux* && $VARIANT == *shared* ]]; then
+            RPATH_LDEXEFLAGS=' -Wl,-rpath,\\\$\$ORIGIN/../lib'
+        fi
     fi
+elif [[ -n "$FFBUILD_REMOTE_IMAGE" ]]; then
+    IMAGE="$FFBUILD_REMOTE_IMAGE"
+fi
+
+CLONE_FLAGS="--filter=blob:none"
+if [[ -n "$FFBUILD_SOURCE_SHA" ]]; then
+    [[ "$FFBUILD_SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]] || exit 1
+    CLONE_FLAGS="--depth=1 --single-branch"
 fi
 
 cat <<EOF >"$BUILD_SCRIPT"
@@ -43,8 +53,13 @@ cat <<EOF >"$BUILD_SCRIPT"
     cd /ffbuild
     rm -rf ffmpeg prefix
 
-    git clone --filter=blob:none --branch='$GIT_BRANCH' '$FFMPEG_REPO' ffmpeg
+    SECONDS=0
+    git clone $CLONE_FLAGS --branch='$GIT_BRANCH' '$FFMPEG_REPO' ffmpeg
     cd ffmpeg
+    if [[ -n "$FFBUILD_SOURCE_SHA" ]]; then
+        [[ "\$(git rev-parse HEAD)" == "$FFBUILD_SOURCE_SHA" ]] || exit 1
+    fi
+    echo "source \${SECONDS}s"
 
     if [ -d "/patches/${FFMPEG_VERSION}" ]; then
         for p in "/patches/${FFMPEG_VERSION}"/*.patch; do
@@ -64,13 +79,19 @@ cat <<EOF >"$BUILD_SCRIPT"
         FF_CONFIGURE="\${FF_CONFIGURE// --enable-libcurl / }"
     fi
 
+    SECONDS=0
     ./configure --prefix=/ffbuild/prefix --pkg-config-flags="--static" \$FFBUILD_TARGET_FLAGS \$FF_CONFIGURE \$EXTRA_FF_CONFIGURE \
         --extra-cflags="\$FF_CFLAGS" --extra-cxxflags="\$FF_CXXFLAGS" --extra-libs="\$FF_LIBS" \
         --extra-ldflags="\$FF_LDFLAGS" --extra-ldexeflags="\$FF_LDEXEFLAGS"'$RPATH_LDEXEFLAGS' \
         --cc="\$CC" --cxx="\$CXX" --ar="\$AR" --ranlib="\$RANLIB" --nm="\$NM" \
         --extra-version="\$(date +%Y%m%d)"
-    make -j\$(nproc) V=1
+    echo "configure \${SECONDS}s"
+    SECONDS=0
+    make -j\$(nproc)
+    echo "make \${SECONDS}s"
+    SECONDS=0
     make install install-doc
+    echo "install \${SECONDS}s"
 EOF
 
 [[ -t 1 ]] && TTY_ARG="-t" || TTY_ARG=""
@@ -118,7 +139,9 @@ package_variant ffbuild/prefix "ffbuild/pkgroot/$BUILD_NAME"
 
 cd ffbuild/pkgroot
 OUTPUT_FNAME="${BUILD_NAME}.tar.xz"
+SECONDS=0
 docker run --rm -i $TTY_ARG "${UIDARGS[@]}" -v "${ARTIFACTS_PATH}":/out -v "${PWD}/${BUILD_NAME}":"/${BUILD_NAME}" -w / "$IMAGE" tar cJf "/out/${OUTPUT_FNAME}" "$BUILD_NAME"
+echo "archive ${SECONDS}s"
 cd -
 
 rm -rf ffbuild

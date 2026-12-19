@@ -1,42 +1,94 @@
 name: Build ffmpeg
+run-name: Build ${{ inputs.version }}
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: FFmpeg 正式版本号（例如 9.1.0），仅构建，不发版
+        required: true
+        type: string
+      build_missing:
+        description: 编译缺失组合（取消勾选仅检查复用情况）
+        type: boolean
+        default: true
   workflow_call:
     inputs:
       version:
         required: true
         type: string
-      upload_artifacts:
+      build_missing:
         type: boolean
-        default: true
+        default: false
+    outputs:
+      plan:
+        value: ${{ jobs.plan.outputs.plan }}
+
+permissions:
+  actions: read
+  contents: read
+  packages: read
+
+concurrency:
+  group: ffmpeg-build-${{ github.ref }}-${{ inputs.version }}
+  cancel-in-progress: false
 
 jobs:
-  build-ffmpeg:
+  plan:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [win64,winarm64,linux64,linuxarm64]
-        variant: [gpl,lgpl,gpl-shared,lgpl-shared]
-
+    outputs:
+      plan: ${{ steps.resolve.outputs.plan }}
+      matrix: ${{ steps.resolve.outputs.matrix }}
+      count: ${{ steps.resolve.outputs.count }}
     steps:
-      - name: 检出仓库
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
-        
-      - name: 登录Doker GHCR 仓库
-        uses: docker/login-action@28fdb31ff34708d19615a74d67103ddc2ea9725c # v3
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@28fdb31ff34708d19615a74d67103ddc2ea9725c # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
+      - id: resolve
+        name: 固定源码和镜像，查找可复用的产物
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          BUILD_MISSING: ${{ inputs.build_missing }}
+        run: python3 .github/ci/artifacts.py plan
 
-      - name: 构建 ffmpeg
-        run: |
-          ./build.sh ${{ matrix.target }} ${{ matrix.variant }} ${{ inputs.version }}
-
-      - name: 生成构建产物名称
-        if: inputs.upload_artifacts
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+  build-ffmpeg:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.target }} / ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
         with:
-          name: ffmpeg-${{ matrix.target }}-${{ matrix.variant }}
+          persist-credentials: false
+      - uses: docker/login-action@28fdb31ff34708d19615a74d67103ddc2ea9725c # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: 拉取固定版本的依赖镜像
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: docker pull "$IMAGE"
+      - name: 编译和打包
+        env:
+          VERSION: ${{ inputs.version }}
+          FFBUILD_SOURCE_SHA: ${{ matrix.source }}
+          FFBUILD_REMOTE_IMAGE: ${{ matrix.image }}
+        run: ./build.sh ${{ matrix.target }} ${{ matrix.variant }} "$VERSION"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: ${{ matrix.name }}
           path: artifacts/*.tar.xz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true

@@ -1,0 +1,20 @@
+name: Build checks
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+        with:
+          persist-credentials: false
+      - name: 离线检查版本、镜像选择和产物复用
+        run: |
+          bash -n build.sh
+          bash -n util/vars.sh
+          python3 -B -m unittest discover -s .github/ci
