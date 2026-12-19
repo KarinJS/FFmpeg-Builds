@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 env:
-  # 跟踪的 FFmpeg 系列白名单;新增系列(如 9.0)时:在此追加 + 新增 addins/<系列>.sh
-  SERIES: "6.1 7.1 8.0 8.1"
+  # 跟踪的 FFmpeg 系列白名单;新增系列时需同步检查 addins 和构建镜像
+  SERIES: "6.1 7.1 8.0 8.1 9.0 9.1"
 
 jobs:
   check:

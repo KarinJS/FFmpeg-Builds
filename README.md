@@ -46,7 +46,9 @@
 
 本项目只构建 FFmpeg **官方正式版**，不提供每日构建（nightly）。当前跟踪的系列：
 
-- FFmpeg 8.1（最新稳定系列）
+- FFmpeg 9.1（最新稳定系列）
+- FFmpeg 9.0
+- FFmpeg 8.1
 - FFmpeg 8.0
 - FFmpeg 7.1
 - FFmpeg 6.1

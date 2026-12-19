@@ -28,6 +28,16 @@ GIT_BRANCH="${GIT_BRANCH_OVERRIDE:-$GIT_BRANCH}"
 BUILD_SCRIPT="$(mktemp)"
 trap "rm -f -- '$BUILD_SCRIPT'" EXIT
 
+RPATH_LDEXEFLAGS=''
+if [[ "$ADDINS_STR" == 9.0 || "$ADDINS_STR" == 9.1 ]]; then
+    # 上游仅为 9.1 提供完整的 16 种镜像。保留 9.0 的源码分支和版本判断。
+    IMAGE="${REGISTRY}/ffmpeg-builds/ffmpeg-builds/${TARGET}-${VARIANT}-9.1:latest"
+    # 新镜像将动态库搜索路径交给构建脚本设置。
+    if [[ $TARGET == linux* && $VARIANT == *shared* ]]; then
+        RPATH_LDEXEFLAGS=' -Wl,-rpath,\\\$\$ORIGIN/../lib'
+    fi
+fi
+
 cat <<EOF >"$BUILD_SCRIPT"
     set -xe
     cd /ffbuild
@@ -48,9 +58,15 @@ cat <<EOF >"$BUILD_SCRIPT"
         EXTRA_FF_CONFIGURE="\$(cat "/patches/${FFMPEG_VERSION}/configure.flags")"
     fi
 
+    # 9.1 镜像启用了 libcurl，9.0 的 configure 尚不识别此选项。
+    if [[ "$ADDINS_STR" == 9.0 ]]; then
+        FF_CONFIGURE=" \$FF_CONFIGURE "
+        FF_CONFIGURE="\${FF_CONFIGURE// --enable-libcurl / }"
+    fi
+
     ./configure --prefix=/ffbuild/prefix --pkg-config-flags="--static" \$FFBUILD_TARGET_FLAGS \$FF_CONFIGURE \$EXTRA_FF_CONFIGURE \
         --extra-cflags="\$FF_CFLAGS" --extra-cxxflags="\$FF_CXXFLAGS" --extra-libs="\$FF_LIBS" \
-        --extra-ldflags="\$FF_LDFLAGS" --extra-ldexeflags="\$FF_LDEXEFLAGS" \
+        --extra-ldflags="\$FF_LDFLAGS" --extra-ldexeflags="\$FF_LDEXEFLAGS"'$RPATH_LDEXEFLAGS' \
         --cc="\$CC" --cxx="\$CXX" --ar="\$AR" --ranlib="\$RANLIB" --nm="\$NM" \
         --extra-version="\$(date +%Y%m%d)"
     make -j\$(nproc) V=1
