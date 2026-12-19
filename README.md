@@ -4,7 +4,7 @@
 
 <br />
 
-<a href="https://github.com/KarinJS/FFmpeg-Builds/releases"><img src=".github/assets/badges/release.svg" alt="Release"><img src="https://img.shields.io/github/v/release/KarinJS/FFmpeg-Builds?sort=semver&amp;style=flat-square&amp;label=&amp;color=09313A" alt="Highest stable version (SemVer)" height="22"><img src=".github/assets/badges/end.svg" alt=""></a>
+<a href="https://github.com/KarinJS/FFmpeg-Builds/releases"><img src=".github/assets/badges/release.svg" alt="Release"><img src="https://img.shields.io/github/v/release/KarinJS/FFmpeg-Builds?sort=semver&amp;style=flat-square&amp;label=&amp;color=09313A" alt="Highest stable version (SemVer)"><img src=".github/assets/badges/end.svg" alt=""></a>
 <a href="https://ffmpeg.org/"><img src=".github/assets/badges/ffmpeg.svg" alt="Supports 6.1 – 9.1"></a>
 <a href="https://registry.npmmirror.com/binary.html?path=ffmpeg-builds/"><img src=".github/assets/badges/mirror.svg" alt="Mirror · npmmirror"></a>
 <a href="LICENSE"><img src=".github/assets/badges/license.svg" alt="License · MIT"></a>
