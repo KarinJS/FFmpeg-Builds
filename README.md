@@ -4,10 +4,10 @@
 
 <br />
 
-[![Latest Release](https://img.shields.io/github/v/release/KarinJS/FFmpeg-Builds?style=flat-square&logo=github&label=Release&color=22c55e)](https://github.com/KarinJS/FFmpeg-Builds/releases/latest)
-[![FFmpeg Series](https://img.shields.io/badge/FFmpeg-6.1%20~%209.1-007808?style=flat-square&logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
-[![npmmirror](https://img.shields.io/badge/Mirror-npmmirror-1677ff?style=flat-square)](https://registry.npmmirror.com/binary.html?path=ffmpeg-builds/)
-[![License](https://img.shields.io/github/license/KarinJS/FFmpeg-Builds?style=flat-square&color=64748b)](LICENSE)
+<a href="https://github.com/KarinJS/FFmpeg-Builds/releases/latest"><img src=".github/assets/badges/release.svg" alt="Release"><img src="https://img.shields.io/github/v/release/KarinJS/FFmpeg-Builds?style=flat-square&amp;label=&amp;color=09313A" alt="Latest version" height="22"><img src=".github/assets/badges/end.svg" alt=""></a>
+<a href="https://ffmpeg.org/"><img src=".github/assets/badges/ffmpeg.svg" alt="FFmpeg · 6.1 – 9.1"></a>
+<a href="https://registry.npmmirror.com/binary.html?path=ffmpeg-builds/"><img src=".github/assets/badges/mirror.svg" alt="Mirror · npmmirror"></a>
+<a href="LICENSE"><img src=".github/assets/badges/license.svg" alt="License · MIT"></a>
 
 <br />
 

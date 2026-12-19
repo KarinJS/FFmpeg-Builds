@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="22" viewBox="0 0 20 22">
+  <path fill="#09313a" d="M0 0h9a11 11 0 0 1 0 22H0Z"/>
+  <style>
+    @keyframes beam {0%,65%,100% {opacity:.32} 80% {opacity:1}}
+    @media (prefers-reduced-motion:no-preference) {
+      rect {animation:beam 3.6s ease-in-out infinite}
+    }
+  </style>
+  <g fill="#69fbd5" transform="translate(4 7) skewX(-22)">
+    <rect width="2.2" height="8"/>
+    <rect x="4" width="2.2" height="8" opacity=".65" style="animation-delay:.16s"/>
+    <rect x="8" width="2.2" height="8" opacity=".35" style="animation-delay:.32s"/>
+  </g>
+</svg>
