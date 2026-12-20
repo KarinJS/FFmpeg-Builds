@@ -15,8 +15,14 @@ env:
 
 jobs:
   check:
+    if: github.ref == 'refs/heads/master'
+    concurrency: check-upstream-master
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: 检测上游新版本并触发发版
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,21 +53,19 @@ jobs:
           existing=$(git ls-remote --tags "https://github.com/${GH_REPO}" \
             | awk '{print $2}' | sed 's#^refs/tags/##' | grep -v '\^{}')
 
-          # 4. 已有 release.yml 运行记录(任意状态,含失败/进行中,避免重复触发与无限重试;
-          #    构建失败的版本需要手动重跑或手动重新触发)
-          runs=$(gh run list --workflow=release.yml --branch master --limit 200 \
-            --json displayTitle --jq '.[].displayTitle')
-
-          # 5. 触发缺失版本的发版
+          # 4. 仅在上一次失败后相关构建输入发生变化时重试。
+          missing=()
           for v in $wanted; do
-            if echo "$existing" | grep -Fqx "v$v"; then
-              echo "跳过 $v:release tag 已存在"
-              continue
+            if ! grep -Fqx "v$v" <<<"$existing"; then
+              missing+=("$v")
             fi
-            if echo "$runs" | grep -Fqx "Release $v"; then
-              echo "跳过 $v:已有同版本的 release 运行记录"
-              continue
-            fi
+          done
+          (( ${#missing[@]} )) || exit 0
+          selected=$(gh run list --workflow=release.yml --branch master --limit 1000 \
+            --json displayTitle,headSha,status,conclusion,databaseId \
+            | python3 .github/ci/retry.py "${missing[@]}")
+
+          for v in $selected; do
             echo "触发发版:$v"
             gh workflow run release.yml --ref master -f version="$v" -f build_missing=true
             sleep 5

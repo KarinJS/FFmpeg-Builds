@@ -26,7 +26,8 @@ class Builds(unittest.TestCase):
 
     def test_versions_and_images(self):
         for version, tag, series in [("9.0.3", "n9.0.3", "9.1"), ("9.1.0", "n9.1", "9.1"),
-                                     ("8.0.4", "n8.0.4", "8.1")]:
+                                     ("8.0.4", "n8.0.4", "8.1"), ("6.1.7", "n6.1.7", "8.1"),
+                                     ("7.1.6", "n7.1.6", "8.1"), ("9.0.0", "n9.0", "9.1")]:
             with patch.object(a, "command", return_value=f"{'a' * 40} refs/tags/{tag}\n{'b' * 40} refs/tags/{tag}^{{}}"):
                 self.assertEqual(a.source_commit(version), "b"*40)
             for target, variant in itertools.product(a.TARGETS, a.VARIANTS):
@@ -57,7 +58,7 @@ case "$1" in
 esac
 """)
         docker.chmod(0o755)
-        for version in ["9.0.3", "9.1.0"]:
+        for version in ["6.1.7", "7.1.6", "9.0.3", "9.1.0"]:
             for local, override in [("yes", ""), ("no", ""), ("yes", "ghcr.io/pinned@sha256:" + "a"*64)]:
                 env = dict(os.environ, PATH=f"{self.tmp}:" + os.environ["PATH"], LOCAL=local,
                            FFBUILD_REMOTE_IMAGE=override, FFBUILD_SOURCE_SHA="b"*40)
@@ -72,8 +73,18 @@ esac
                     self.assertEqual(image, f"ghcr.io/btbn/ffmpeg-builds/linux64-gpl-shared-{version[:3]}:latest")
                     self.assertNotIn("ORIGIN", generated.read_text())
                 else:
-                    self.assertEqual(image, override or "ghcr.io/ffmpeg-builds/ffmpeg-builds/linux64-gpl-shared-9.1:latest")
+                    series = "9.1" if version.startswith("9.") else "8.1"
+                    self.assertEqual(image, override or f"ghcr.io/ffmpeg-builds/ffmpeg-builds/linux64-gpl-shared-{series}:latest")
                     self.assertIn("ORIGIN", generated.read_text())
+
+                if version.startswith(("6.", "7.")):
+                    flags = "--enable-gpl --enable-liboapv --disable-whisper --enable-liblcevc-dec --enable-libdvdnav --enable-libsvtav1"
+                    script = generated.read_text().split('EXTRA_FF_CONFIGURE=""')[1].split("    SECONDS=0")[0]
+                    result = subprocess.check_output(["bash", "-ec", script + 'echo "$FF_CONFIGURE"'],
+                                                     env=dict(os.environ, FF_CONFIGURE=flags), text=True)
+                    expected = ("--disable-libsvtav1" if version.startswith("6.") else
+                                "--disable-liblcevc-dec --enable-libdvdnav --enable-libsvtav1")
+                    self.assertEqual(result.strip(), "--enable-gpl " + expected)
 
     def test_trust(self):
         run = dict(head_repository={"full_name": "org/repo"}, head_branch="master",
