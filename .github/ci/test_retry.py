@@ -30,6 +30,12 @@ class Retry(unittest.TestCase):
         paths = diff.call_args.args[0]
         self.assertIn("patches/ffmpeg/9.0.2", paths)
         self.assertIn("addins/9.0.sh", paths)
-        diff.return_value = subprocess.CompletedProcess([], 128)
+        error = subprocess.CompletedProcess([], 128)
+        diff.side_effect = [error, subprocess.CompletedProcess([], 0)]
         with self.assertRaises(subprocess.CalledProcessError):
             should_build("9.0.2", [failed])
+        diff.side_effect = [error, error, subprocess.CompletedProcess([], 1)]
+        with patch("retry.sys.stderr") as stderr:
+            self.assertFalse(should_build("9.0.2", [failed]))
+            self.assertIn("9.0.2", str(stderr.write.call_args_list))
+        self.assertTrue(should_build("9.0.1", [dict(failed, displayTitle="Release 9.0.1")]))

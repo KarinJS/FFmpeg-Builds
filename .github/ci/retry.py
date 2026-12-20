@@ -23,6 +23,10 @@ def should_build(version, runs):
         paths.append("addins/8.1.sh")
     diff = subprocess.run(["git", "diff", "--quiet", sha, "HEAD", "--", *paths])
     if diff.returncode not in (0, 1):
+        if subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+                          stderr=subprocess.DEVNULL).returncode:
+            print(f"Skipping {version}: previous commit {sha} unavailable", file=sys.stderr)
+            return False
         diff.check_returncode()
     return diff.returncode == 1
 
