@@ -7,6 +7,14 @@ from retry import should_build
 
 class Retry(unittest.TestCase):
     @patch("retry.subprocess.run")
+    def test_mapped_addin(self, diff):
+        failed = dict(displayTitle="Release 8.0.3", headSha="a" * 40,
+                      databaseId=1, status="completed", conclusion="failure")
+        diff.side_effect = lambda args: subprocess.CompletedProcess(args, int("addins/8.1.sh" in args))
+        self.assertTrue(should_build("8.0.3", [failed]))
+        self.assertIn("addins/8.0.sh", diff.call_args.args[0])
+
+    @patch("retry.subprocess.run")
     def test_retry(self, diff):
         failed = dict(displayTitle="Release 9.0.2", headSha="a" * 40,
                       databaseId=1, status="completed", conclusion="failure")

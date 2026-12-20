@@ -19,6 +19,8 @@ def should_build(version, runs):
     paths = ["build.sh", "util/vars.sh", "variants", f"addins/{series}.sh",
              f"patches/ffmpeg/{version}", ".github/ci/artifacts.py",
              ".github/workflows/build.yaml", ".github/workflows/release.yml"]
+    if series == "8.0":  # util/vars.sh maps 8.0.x builds to the 8.1 addin.
+        paths.append("addins/8.1.sh")
     diff = subprocess.run(["git", "diff", "--quiet", sha, "HEAD", "--", *paths])
     if diff.returncode not in (0, 1):
         diff.check_returncode()
