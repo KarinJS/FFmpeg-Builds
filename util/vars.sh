@@ -65,6 +65,7 @@ IMAGE="${REGISTRY}/${REPO}/${TARGET}-${VARIANT}${ADDINS_STR:+-}${ADDINS_STR}:lat
 # CI 和本地找不到自建镜像时使用同一套上游映射。
 ffbuild_remote_image() {
     case "$ADDINS_STR" in
+        6.1|7.1) echo "${REGISTRY}/ffmpeg-builds/ffmpeg-builds/${TARGET}-${VARIANT}-8.1:latest" ;;
         9.0|9.1) echo "${REGISTRY}/ffmpeg-builds/ffmpeg-builds/${TARGET}-${VARIANT}-9.1:latest" ;;
         *) echo "$IMAGE" ;;
     esac

@@ -29,7 +29,7 @@ BUILD_SCRIPT="$(mktemp)"
 trap "rm -f -- '$BUILD_SCRIPT'" EXIT
 
 RPATH_LDEXEFLAGS=''
-if [[ "$ADDINS_STR" == 9.0 || "$ADDINS_STR" == 9.1 ]]; then
+if [[ "$ADDINS_STR" =~ ^(6[.]1|7[.]1|9[.][01])$ ]]; then
     # makeimage.sh --load 的本地镜像自带 RPATH。CI 使用计划阶段固定的上游镜像。
     if [[ -n "$FFBUILD_REMOTE_IMAGE" ]] || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
         IMAGE="${FFBUILD_REMOTE_IMAGE:-$(ffbuild_remote_image)}"
@@ -72,6 +72,29 @@ cat <<EOF >"$BUILD_SCRIPT"
     if [ -f "/patches/${FFMPEG_VERSION}/configure.flags" ]; then
         EXTRA_FF_CONFIGURE="\$(cat "/patches/${FFMPEG_VERSION}/configure.flags")"
     fi
+
+    # 旧系列共用 8.1 工具链，保留原始源码 tag。逐项过滤，避免相邻选项漏删。
+    case "$ADDINS_STR" in
+        6.1|7.1)
+            flags=()
+            for flag in \$FF_CONFIGURE; do
+                case "\$flag" in
+                    --*-liboapv|--*-whisper) continue ;;
+                    --*-liblcevc-dec)
+                        [[ "$ADDINS_STR" == 7.1 ]] && flags+=(--disable-liblcevc-dec)
+                        continue ;;
+                    --*-libdvdread|--*-libdvdnav|--*-libvvenc)
+                        [[ "$ADDINS_STR" == 6.1 ]] && continue ;;
+                    --enable-libsvtav1|--enable-vapoursynth)
+                        if [[ "$ADDINS_STR" == 6.1 ]]; then
+                            flag="\${flag/--enable-/--disable-}"
+                        fi ;;
+                esac
+                flags+=("\$flag")
+            done
+            FF_CONFIGURE="\${flags[*]}"
+            ;;
+    esac
 
     # 9.1 镜像启用了 libcurl，9.0 的 configure 尚不识别此选项。
     if [[ "$ADDINS_STR" == 9.0 ]]; then
