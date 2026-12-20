@@ -55,8 +55,15 @@ jobs:
         uses: softprops/action-gh-release@0adea5aa98b89355a3ff602e3f2d18bc4d77e7aa # v2
         with:
           fail_on_unmatched_files: true
+          make_latest: "false"
           files: |
             artifacts/ffmpeg-*.tar.xz
             ffmpeg-${{ inputs.version }}.sha256.txt
           tag_name: v${{ inputs.version }}
           target_commitish: ${{ github.sha }}
+
+  notes:
+    needs: publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release-notes.yml

@@ -1,0 +1,26 @@
+name: Sync release notes
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - .github/ci/release_notes.py
+      - .github/workflows/release-notes.yml
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    concurrency: ffmpeg-release-notes
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+        with:
+          persist-credentials: false
+      - name: 同步发布说明并按版本号设置 Latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/ci/release_notes.py
